@@ -36,11 +36,9 @@ const PINS = [
   ['clock', '听晚钟', 'clock', .202, .295, .215, .43],
   ['cat', '布偶邮差', 'paw', .191, .616, .235, .652],
   ['art', '星光画室', 'draw', .725, .392, .782, .43],
-  ['walk', '雪夜散步', 'street', .50, .806, .575, .81],
-  ['cafe', '热饮小铺', 'cocoa', .65, .65, .532, .541],
-  ['music', '音乐小屋', 'note', .415, .60, .20, .745],
-  ['philo', '哲学咖啡馆', 'book', .575, .355, .46, .345],
-  ['game', '游戏收藏室', 'pad', .345, .72, .30, .715],
+  ['walk', '雪夜漫步', 'street', .50, .806, .582, .81],
+  ['cafe', '热饮小铺', 'cocoa', .65, .65, .788, .664],
+  ['music', '音乐小屋', 'note', .414, .522, .496, .533],
 ];
 
 /* 橱窗灯串：[桌面 x, 桌面 y, 竖屏 x, 竖屏 y] */
@@ -69,19 +67,16 @@ const STORIES = {
     '“请问是青灯吗？有一封你的信。”<br>布偶猫把爪子按在信封上，一脸认真。鼻尖还顶着一片雪花。',
     [['替它拂掉雪花', 'pat'], ['直接读信', 'letter']]],
   pat: [1, '签收成功 ^ω^',
-    '它眯起眼睛，举起肉垫，啪嗒，替你盖了个章。一颗红蓝小球在它身边晃呀晃。<br>“刚才风把信吹上了屋顶。幸好有位好邻居，咻的一下，用蛛丝接住了它。”',
+    '啪嗒，落下一枚梅花印。屋檐下，一颗红蓝小球吊在细细的蛛丝上。',
     [['拆开信', 'letter'], ['再摸一下', 'purr']], 'parcel'],
   purr: [1, '呼噜，呼噜……',
-    '它用额头蹭蹭你的手，把紫色格纹蝴蝶结蹭歪了。<br>“今天的信送完了。接下来，我可以陪你画一会儿画吗？”',
+    '它把额头往你掌心里送了送，又低头去拱画本。',
     [['去画室', 'art'], ['先读信', 'letter']]],
   clock: [2, '晚钟 · 19:26',
-    '以前听到「晚钟」这两个字，我大概只会想到钟声。现在，居然会先想到尼古拉。<br>所以给这里的钟挑时间时，答案一下就有了。',
+    '钟楼的指针停在了这一分钟。要让它再响一次吗？',
     [['敲响晚钟', 'rewind'], ['回到小镇', 'map']]],
   art: [3, '青灯的画室',
-    '布偶猫翻开画本，坐到了第三十九页。<br>“今天我当模特。只要把我的蝴蝶结画得可爱一点就好，歪一点也行。”<br>窗外那片夜空，刚好够你画一张圣诞明信片。',
-    [['拿起画笔', 'paint'], ['看看画架边的纸条', 'noteart'], ['回到小镇', 'map']]],
-  noteart: [3, '画架边的小纸条',
-    '画架边夹着一张对折的小纸条，上面抄着十月十九日你说过的话：<br>「美工也强。」「这配色排版是 AI 的吗？」「美商极高啊。」「简约大气。」<br>—— 那天你刚看完我做的数模入门资料。',
+    '画本翻到了第三十九页。布偶猫坐得笔直，蝴蝶结倒是歪了。',
     [['拿起画笔', 'paint'], ['回到小镇', 'map']]],
 };
 
@@ -111,8 +106,8 @@ const LETTER = '<article class="page">' + POSTMARK +
 
 /* 雪夜小铺的菜单 */
 const MENU = [
-  { title: '热奶茶', name: '猫爪奶茶', snack: '猫爪饼干', desc: '一杯热奶茶，配一块刚出炉的猫爪饼干。', note: '上次的夜宵，谢谢啦。<br>今天这杯我请。' },
-  { title: '热可可', name: '雪顶可可', snack: '巧克力', desc: '可可里浮着一只棉花糖小猫，还附赠两颗巧克力。', note: '你推荐的《Re:0》，我最近开始看啦。<br>先别剧透啊！' },
+  { title: '热奶茶', name: '猫爪奶茶', snack: '猫爪饼干', ticket: '夜宵券' },
+  { title: '热可可', name: '雪顶可可', snack: '巧克力', ticket: 'Re:0 续杯券' },
 ];
 
 /* 圣诞树挂饰：[名字, 提示, 亮色, 主色, 暗色, 桌面 x, 桌面 y, 竖屏 x, 竖屏 y] */
@@ -123,145 +118,11 @@ const DECORATIONS = [
   ['猫爪印', '一枚刚刚从雪地里捡来的小爪印', '#ffda94', '#ce792e', '#80341d', .82, .666, .729, .691],
 ];
 
-/* ── 小镇里的记忆 ──
-   都是「我」想对「你」说的话，来自真实的聊天与相处。
-   编号只记在手账里，便于追溯：
-   MEM 共同经历 / INT 兴趣与偏好 / PHI 观念与哲学 / FRAG 聊天碎片 / DAY 日常 */
-const MEMORIES = {
-  'MEM-001': {
-    from: '圣诞钟楼', title: '晚钟',
-    body: '好结局文笔最好，坏结局非常带感，good 结局好幸福。<br>—— 愿你喜欢的故事，都能再多一篇番外。',
-  },
-  'MEM-002': {
-    from: '音乐小屋', title: '草坪音乐节',
-    body: '草坪音乐节必须狠狠凑热闹；没有手环，就去外场。<br>—— 愿明年的热闹，你也都在场。',
-  },
-  'PHI-001': {
-    from: '哲学咖啡馆', title: '猪粮',
-    body: '「痛苦的猪」也需要猪粮。<br>今日推荐：善用大众点评，把胃袋填满——思考的事，吃饱再说。',
-  },
-  'PHI-002': {
-    from: '哲学咖啡馆', title: '若为自由故',
-    body: '「生命诚可贵，爱情价更高，若为自由故，两者皆可抛。」<br>—— 愿每一段关系，都留有余地，自由又长远。',
-  },
-  'PHI-003': {
-    from: '哲学咖啡馆', title: '善意与边界',
-    body: '尼古拉也犯过错：以为为但丁好，却没问过但丁的想法。<br>每个人都有自己的世界——愿你的世界，永远由你自己做主。',
-  },
-  'FRAG-001': {
-    from: '哲学咖啡馆', title: '带感',
-    body: '健康的恋爱固然重要，但是畸形的恋爱着实精彩。<br>—— 放心，这句只有你我知道。',
-  },
-  'INT-001': {
-    from: '游戏收藏室', title: '无脑小甜饼',
-    body: '《现充生活》：无脑小甜饼，平平淡淡的恋爱日常，最适合入坑。<br>最喜欢谁？「小孩子才做选择。」',
-  },
-  'FRAG-002': {
-    from: '游戏收藏室', title: '年下是一种感觉',
-    body: '年下是一种感觉；傲娇，砸锅卖铁也要娶回家。<br>—— 祝你新的一年，见一个爱一个，个个都不踩雷。',
-  },
-  'INT-002': {
-    from: '游戏收藏室', title: '至此，艺术已成',
-    body: '游戏其实也是一门艺术：好的剧情、人设、美术，缺一不可。<br>至此，艺术已成。',
-  },
-  'INT-003': {
-    from: '游戏收藏室', title: '两盒旧卡带',
-    body: '目前也就玩了 DDLC 和《魔女的夜宴》。<br>其他的？全靠解说。',
-  },
-  'INT-004': {
-    from: '音乐小屋', title: '周杰伦',
-    body: '网易云听不了周杰伦——这就是你不卸载 QQ 音乐的原因。<br>有些歌，值得多留一个 App。',
-  },
-  'FRAG-003': {
-    from: '音乐小屋', title: '太有品了',
-    body: '看完我的歌单，你只说了三句：我靠，太有品了，可以可以。<br>—— 从此我歌单的品味，由你认证。',
-  },
-  'INT-005': {
-    from: '音乐小屋', title: '断眉',
-    body: '断眉在上海开演唱会的那晚，你说：断眉的歌确实好听。<br>—— 下次有想听的现场，就去听。',
-  },
-  'FRAG-004': {
-    from: '热饮小铺', title: '冰淇淋红茶',
-    body: '当你觉得自己烦的时候，想想冰淇淋红茶。<br>—— 隐藏菜单第一款：烦的时候，就点它。',
-  },
-  'FRAG-005': {
-    from: '雪夜散步', title: '小心钱包，小心胃袋',
-    body: '「小心钱包。」「小心胃袋。」<br>—— 去夜市之前，两句都要听。',
-  },
-  'FRAG-006': {
-    from: '雪夜散步', title: '可爱捏',
-    body: '豁然堂那边猫很多。<br>见到可爱的东西，要大声说：可爱捏。',
-  },
-  'DAY-001': {
-    from: '雪夜散步', title: '烤红薯',
-    body: '烤红薯太自律了，吓哭了。<br>—— 但真的太好吃了😭 路过就买一个吧。',
-  },
-  'DAY-002': {
-    from: '热饮小铺', title: '黄鱼面',
-    body: '「一定要找个机会去吃一下黄鱼面。」「好像一年没吃了。」<br>—— 隐藏菜单第二款：下次叫我。',
-  },
-  'FRAG-007': {
-    from: '星光画室', title: '美商极高',
-    body: '「美工也强，这配色排版是 AI 的吗，美商极高啊，简约大气。」<br>—— 十月十九日，画架边的小纸条。',
-  },
-};
-
-/* 可以进去坐坐的三个房间 */
-const ROOMS = {
-  philo: {
-    icon: 'book', title: '哲学咖啡馆', sub: 'PHILO CAFÉ · 睡前抽一张',
-    intro: '靠窗的桌上摊着四张问题卡片，背面朝上。随便抽一张吧——没有标准答案，只是今晚的一点小想法。',
-    items: [['问题一', '快乐的猪，还是痛苦的苏格拉底？', 'PHI-001'], ['问题二', '喜欢一个人，该是什么样子？', 'PHI-002'], ['问题三', '健康的恋爱，还是「带感」的恋爱？', 'FRAG-001'], ['问题四', '「为你好」，就可以替你做决定吗？', 'PHI-003']],
-    next: ['music', '去隔壁的音乐小屋'],
-  },
-  game: {
-    icon: 'pad', title: '游戏收藏室', sub: 'GAME ROOM · 四个神秘抽屉',
-    intro: '玻璃柜下面有四格抽屉，每一格都贴着「随便拉开看看」。选一格吧。',
-    items: [['第一格', '卡带《现充生活》', 'INT-001'], ['第二格', '手写的属性图鉴', 'FRAG-002'], ['第三格', '一只小相框', 'INT-002'], ['第四格', '角落的旧卡带', 'INT-003']],
-    next: ['philo', '去隔壁的哲学咖啡馆'],
-  },
-  music: {
-    icon: 'note', title: '音乐小屋', sub: 'MUSIC ROOM · 会唱歌的旧音乐盒',
-    intro: '唱片架旁摆着一只旧音乐盒，旁边压着四张没署名的便签。给音乐盒上紧发条听听看，或者挑一张便签。',
-    box: true,
-    items: [['唱片', '周杰伦', 'INT-004'], ['歌单', '「太有品了」', 'FRAG-003'], ['唱片', '断眉', 'INT-005'], ['灯牌', '草坪音乐节', 'MEM-002']],
-    next: ['game', '去隔壁的游戏收藏室'],
-  },
-};
-
-/* 旧音乐盒：用振荡器唱一小段《Jingle Bells》（公有领域旋律） */
-let audioCtx = null;
-const MELODY = [['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['E5', 1], ['E5', 2], ['E5', 1], ['G5', 1], ['C5', 1.5], ['D5', .5], ['E5', 4], ['F5', 1], ['F5', 1], ['F5', 1.5], ['F5', .5], ['F5', 1], ['E5', 1], ['E5', 1], ['E5', .5], ['E5', .5], ['E5', 1], ['D5', 1], ['D5', 1], ['E5', 1], ['D5', 2], ['G5', 2]];
-const NOTE = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
-function playMusicBox() {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    audioCtx = audioCtx || new AC();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const unit = .21;
-    let t = audioCtx.currentTime + .05;
-    for (const [n, d] of MELODY) {
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = NOTE[n];
-      gain.gain.setValueAtTime(.0001, t);
-      gain.gain.exponentialRampToValueAtTime(.2, t + .02);
-      gain.gain.exponentialRampToValueAtTime(.0001, t + d * unit * .92);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + d * unit);
-      t += d * unit;
-    }
-  } catch (e) {}
-}
-
-/* 星期五小路旁的三盏路灯：[灯下的小标题, 记忆编号] */
-const LANE_LAMPS = [
-  ['夜市的方向', 'FRAG-005'],
-  ['校园的角落', 'FRAG-006'],
-  ['热乎的甜', 'DAY-001'],
+/* 三张唱片仅作封套陈列，八音盒沿用小镇本身的背景音乐。 */
+const SLEEVES = [
+  { name: '太陽系デスコ', by: 'ナユタン星人 / 初音ミク', image: 'assets/solar.webp', tint: '#a84231', alt: '一颗笑着的太阳，身边绕着小行星' },
+  { name: '幽霊東京', by: 'Ayase', image: 'assets/tokyo.webp', tint: '#51317c', alt: '透明伞下，霓虹倒映在深夜的雨里' },
+  { name: 'DAYBREAK FRONTLINE', by: 'Orangestar / IA', image: 'assets/dawn.webp', tint: '#525a91', alt: '蓝色小卡车驶向晨光里的地平线' },
 ];
 
 /* ── 运行状态 ── */
@@ -273,30 +134,9 @@ const state = {
   toastTimer: 0,
   signed: false,
   drink: 0,
+  sleeve: 0,
   lastCardURL: null,
 };
-
-/* ── 小镇手账：发现过的记忆会记进来（存在本机浏览器里） ── */
-const JOURNAL_KEY = 'noel-town-journal';
-const found = (() => {
-  try {
-    const v = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
-    return new Set(Array.isArray(v) ? v.filter(c => MEMORIES[c]) : []);
-  } catch (e) { return new Set(); }
-})();
-
-function addMemory(code) {
-  if (!MEMORIES[code] || found.has(code)) return false;
-  found.add(code);
-  try { localStorage.setItem(JOURNAL_KEY, JSON.stringify([...found])); } catch (e) {}
-  return true;
-}
-
-function find(code) {
-  if (!MEMORIES[code]) return '';
-  const isNew = addMemory(code);
-  return '<small class="jotted">✎ ' + (isNew ? '已记入手账' : '这一页早就在手账里了') + ' · ' + code + '</small>';
-}
 
 /* 弹窗打开前的焦点，关闭后归还 */
 let prevFocus = null;
@@ -328,13 +168,21 @@ function go(dest) {
   el('return').hidden = dest !== 'quiet';
   el('home').hidden = dest === 'cover';
   el('afterbell').hidden = dest !== 'quiet';
-  el('journal').hidden = dest !== 'map';
   if (dest === 'paint') $('.painttip').style.opacity = strokes.length ? 0 : 1;
   clearToast();
 }
 
+function updateBoxButton() {
+  const btn = el('musicBox');
+  if (!btn) return;
+  btn.textContent = state.playing ? '暂停八音盒' : '听小镇八音盒';
+  btn.setAttribute('aria-pressed', String(state.playing));
+}
+
 function soundUI(on) {
+
   state.playing = on;
+  updateBoxButton();
   el('sound').setAttribute('aria-pressed', String(on));
   el('sound').setAttribute('aria-label', on ? '关闭声音' : '开启音乐和钟声');
 }
@@ -355,7 +203,8 @@ el('sound').onclick = () => {
       .catch(() => {
         if (state.playing) {
           soundUI(false);
-          say('音乐暂时没能响起，请再点一次');
+          if (el('musicBox') && panel.open) el('musicBox').textContent = '重试八音盒';
+          else say('音乐暂时没能响起，请再点一次');
         }
       });
   }
@@ -393,6 +242,7 @@ function openDialog() {
     else panel.setAttribute('open', '');
   }
   panel.scrollTop = 0;
+  frame.scrollTop = 0;
   const heading = el('heading');
   if (heading) {
     heading.tabIndex = -1;
@@ -424,10 +274,10 @@ document.addEventListener('keydown', e => {
 
 function openStory(id) {
   panel.className = id === 'letter' ? 'paper' : '';
-  if (id === 'walk' || id === 'cafe' || ROOMS[id]) {
-    visit(id);
-    return;
-  }
+  if (id === 'walk') return visitLane();
+  if (id === 'cafe') return teaShop();
+  if (id === 'music') return recordShelf();
+  if (id === 'globe') return snowGlobe();
   if (id === 'letter') {
     frame.innerHTML = LETTER;
     if (state.signed) {
@@ -443,20 +293,7 @@ function openStory(id) {
     frame.innerHTML = picture +
       '<div class="story"><h2 id="heading">' + title + '</h2><p>' + content + '</p>' +
       '<div class="choices">' + choices.map(([label, to]) => '<button data-act="' + to + '">' + label + '</button>').join('') + '</div></div>';
-    if (id === 'noteart') frame.querySelector('.story p').insertAdjacentHTML('beforeend', find('FRAG-007'));
   }
-  openDialog();
-}
-
-/* 小镇手账：把一路遇到的话收在一起，没遇到的先空着 */
-function openJournal() {
-  panel.className = 'journal';
-  const list = Object.keys(MEMORIES).filter(c => found.has(c));
-  const entries = list.length
-    ? '<div class="entries">' + list.map(c => '<article class="entry"><small>' + c + ' · ' + MEMORIES[c].from + '</small><h3>' + MEMORIES[c].title + '</h3><p>' + MEMORIES[c].body + '</p></article>').join('') + '</div>'
-    : '<div class="empty">' + icon('paw') + '<p>手账还是空白的。<br>小镇里有些东西，碰一碰，才会出现。</p></div>';
-  frame.innerHTML = '<div class="journal-pad"><h2 id="heading">小镇手账</h2><p class="sub">走到哪儿，记到哪儿。没遇到的页，就先空着。</p>' + entries +
-    '<div class="choices"><button data-act="map">回到小镇</button></div></div>';
   openDialog();
 }
 
@@ -468,8 +305,7 @@ frame.addEventListener('click', e => {
     go('quiet');
     bell();
     state.resetAt = performance.now();
-    el('afterbell').innerHTML = '<div class="time">19:26</div><p>愿你喜欢的每个故事，<br>都能再多一篇番外。</p>' +
-      (addMemory('MEM-001') ? '<small class="jotted">✎ 手账里多了一页 · MEM-001</small>' : '');
+    el('afterbell').innerHTML = '<div class="time">19:26</div><p>愿你喜欢的每个故事，<br>都能再多一篇番外。</p>';
     setTimeout(() => { if (state.page === 'quiet') starShower(); }, 1750);
   } else if (next === 'window') {
     frostedGlass();
@@ -612,10 +448,8 @@ function layout() {
     let top = H / 2 + lh * (p[port ? 6 : 4] - .5);
     const margin = port ? 58 : 72;
 
-    if (port && H < 555 && id === 'cafe') left = W * .57;
     if (port && id === 'walk') { top = H * (H <= 610 ? .803 : .812); left = W * .61; }
     if (port && H < 720 && id === 'cat') top = H * .655;
-    if (port && H < 720 && id === 'cafe') top = H * .539;
     if (port && H < 720 && id === 'clock') top = H * .421;
     if (port && H < 720 && id === 'art') top = H * .421;
     if (!port && H < 560 && id === 'walk') { top = H * .74; left = W * .455; }
@@ -624,11 +458,7 @@ function layout() {
     if (id === 'cat' && port) { left += W * .008; top -= H * .011; }
     if (H < 560 && !port && id === 'clock') { left += 24; top = Math.max(122, top); }
     if (H < 560 && !port && id === 'cat') { top -= 8; left += W * .04; }
-    if (port && id === 'game') { left = W * .24; top = H * .765; }
-    if (port && id === 'music') { left = W * .21; top = H < 720 ? H * .575 : H / 2 + lh * (.652 - .5) - 72; }
-    if (!port && H < 560 && id === 'philo') { top = H * .47; left = W * .60; }
     if (!port && H < 560 && id === 'music') { top = H * .50; left = W * .36; }
-    if (!port && H < 560 && id === 'game') { left = W * .29; }
 
     btn.style.left = Math.max(margin, Math.min(W - margin, left)) + 'px';
     btn.style.top = top + 'px';
@@ -872,7 +702,7 @@ async function makePostcard() {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   雪夜散步 · 起雾的窗 · 热饮小铺
+   雪夜漫步 · 起雾的窗 · 热饮小铺
    ══════════════════════════════════════════════════════════════ */
 
 const lanePicture = (n, alt, child = '') =>
@@ -880,66 +710,84 @@ const lanePicture = (n, alt, child = '') =>
 const actBtn = (next, label) => '<button data-act="' + next + '">' + label + '</button>';
 const homeStop = actBtn('map', '回到小镇');
 
-function visit(id) {
-  if (id === 'cafe') { teaShop(); return; }
-  if (ROOMS[id]) { cardRoom(ROOMS[id]); return; }
+function visitLane() {
+  // 路牌出现时预载橱窗，水雾始终由下一屏的画布单独绘制。
+  const display = new Image();
+  display.src = 'assets/window.webp';
   frame.innerHTML = lanePicture(0, '红围巾的布偶猫回头等在雪地里',
     '<span class="signpost"><span>星期五小路</span><small>FRIDAY LANE</small></span>') +
-    '<div class="story"><h2 id="heading">散步去吧</h2><p class="center">小猫走了几步，停下来等你。路灯一盏一盏亮着，灯下好像藏着几句话。</p>' +
-    '<div class="lamps" role="group" aria-label="路边的三盏灯">' + LANE_LAMPS.map((l, i) => '<button data-lamp="' + i + '" aria-label="点亮路灯：' + l[0] + '"><i></i><small>' + l[0] + '</small></button>').join('') + '</div>' +
-    '<div class="answer" id="answer" aria-live="polite"></div>' +
+    '<div class="story"><h2 id="heading">雪夜漫步</h2><p class="center">一串小爪印，拐进了亮灯的那条街。</p>' +
     '<div class="choices">' + actBtn('window', '跟着脚印走') + homeStop + '</div></div>';
   openDialog();
-
-  frame.querySelectorAll('[data-lamp]').forEach(b => {
-    b.onclick = () => {
-      const l = LANE_LAMPS[+b.dataset.lamp];
-      b.classList.add('lit');
-      const a = el('answer');
-      a.innerHTML = '<p>' + MEMORIES[l[1]].body + '</p>' + find(l[1]);
-      a.classList.remove('show');
-      void a.offsetWidth;
-      a.classList.add('show');
-      a.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
-    };
-  });
 }
 
-function cardRoom(room) {
-  frame.innerHTML = '<div class="plaque"><span class="i-wrap">' + icon(room.icon) + '</span><h2 id="heading">' + room.title + '</h2><small>' + room.sub + '</small></div>' +
-    '<div class="story"><p class="center">' + room.intro + '</p>' +
-    (room.box ? '<button class="cupcard" id="windup">♪ 给音乐盒上发条</button>' : '') +
-    '<div class="cards">' + room.items.map((it, i) => '<button data-card="' + i + '"><small>' + it[0] + '</small>' + it[1] + '</button>').join('') + '</div>' +
-    '<div class="answer" id="answer" aria-live="polite"></div><div class="choices">' + homeStop + actBtn(room.next[0], room.next[1]) + '</div></div>';
-  openDialog();
-
-  if (room.box) el('windup').onclick = () => {
-    playMusicBox();
-    el('windup').textContent = '♪ 音乐盒唱起来了……';
+function recordShelf() {
+  const arrow = '<svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>';
+  frame.innerHTML = '<section class="story cabinet">' +
+    '<h2 id="heading">音乐小屋</h2><small class="label">✦　NOËL RECORDS　✦</small>' +
+    '<div class="shelf"><button class="flip" id="backRecord" aria-label="上一张封面">' + arrow + '</button>' +
+    '<button class="case" aria-label="翻到下一张唱片" id="jacket"><span class="vinyl"></span><span class="cover-print"><img id="sleeveArt" alt="" draggable="false"></span></button>' +
+    '<button class="flip" id="nextRecord" aria-label="下一张封面">' + arrow + '</button></div>' +
+    '<div class="albumText" aria-live="polite" aria-atomic="true"><b id="trackName"></b><span id="artistName"></span></div>' +
+    '<div class="thumbnails" role="group" aria-label="选一张封面">' +
+    SLEEVES.map((s,i) => '<button data-album="' + i + '" aria-label="' + s.name + '"><img alt="" src="' + s.image + '" draggable="false"></button>').join('') +
+    '</div><div class="choices"><button id="musicBox"></button>' + homeStop + '</div></section>';
+  const jacket = el('jacket'), art = el('sleeveArt');
+  const buttons = Array.from(frame.querySelectorAll('[data-album]'));
+  function choose(n) {
+    const prev = state.sleeve;
+    const i = state.sleeve = (n + SLEEVES.length) % SLEEVES.length;
+    const entry = SLEEVES[i];
+    frame.querySelector('.cabinet').style.setProperty('--tint',entry.tint);
+    art.alt = entry.alt;
+    art.src = entry.image;
+    el('trackName').textContent = entry.name;
+    el('artistName').textContent = entry.by;
+    buttons.forEach((b, idx) => b.setAttribute('aria-pressed', String(i === idx)));
+    if (prev !== i && !calm.matches && jacket.animate) {
+      jacket.animate([{opacity:.52,transform:'translateY(-5px) rotate(-3deg)'},{opacity:1,transform:'none'}], {duration:300,easing:'ease-out'});
+    }
+  }
+  el('backRecord').onclick = () => choose(state.sleeve - 1);
+  el('nextRecord').onclick = () => choose(state.sleeve + 1);
+  buttons.forEach((b,i) => b.onclick = () => choose(i));
+  let start = null, swiped = false;
+  jacket.onpointerdown = e => {
+    if (!e.isPrimary) return;
+    swiped = false;
+    start = e.clientX;
+    jacket.setPointerCapture(e.pointerId);
   };
-
-  frame.querySelectorAll('[data-card]').forEach(b => {
-    b.onclick = () => {
-      const it = room.items[+b.dataset.card];
-      b.classList.add('seen');
-      const a = el('answer');
-      a.innerHTML = '<h3>' + it[1] + '</h3><p>' + MEMORIES[it[2]].body + '</p>' + find(it[2]);
-      a.classList.remove('show');
-      void a.offsetWidth;
-      a.classList.add('show');
-      a.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
-    };
-  });
+  jacket.onpointercancel = () => { start = null; };
+  jacket.onpointerup = e => {
+    if (start === null || !e.isPrimary) return;
+    const dx = e.clientX - start;
+    start = null;
+    if (Math.abs(dx) < 32) return;
+    swiped = true;
+    choose(state.sleeve + (dx < 0 ? 1 : -1));
+  };
+  jacket.onclick = e => { if (!swiped || !e.detail) choose(state.sleeve + 1); swiped = false; };
+  frame.querySelector('.cabinet').onkeydown = e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    choose(state.sleeve + (e.key === 'ArrowRight' ? 1 : -1));
+  };
+  el('musicBox').onclick = () => el('sound').click();
+  updateBoxButton();
+  choose(state.sleeve);
+  openDialog();
 }
 
 function frostedGlass() {
-  frame.innerHTML = lanePicture(1, '起了雾的餐厅窗户',
-    '<canvas id="mist" width="720" height="480" aria-hidden="true"></canvas>') +
-    '<div class="story pane"><h2 id="heading">街角有扇起雾的窗</h2><p class="center">用手指在玻璃上擦几下，看看窗外是哪儿。</p><div class="choices"><button id="sweep">一口气擦亮</button>' + homeStop + '</div></div>';
+  frame.innerHTML = '<div class="showcase"><img id="displayToy" class="shop-art" alt="" src="assets/window.webp" draggable="false">' +
+    '<canvas id="mist" width="720" height="480" aria-hidden="true"></canvas></div>' +
+    '<div class="story pane"><h2 id="heading">街角的橱窗</h2><p class="center">用手指擦一擦玻璃上的雾。</p>' +
+    '<div class="choices"><button id="sweep">一口气擦亮</button>' + homeStop + '</div></div>';
   openDialog();
 
   const surface = el('mist');
-  const g = surface.getContext('2d', { willReadFrequently: true });
+  const g = surface.getContext('2d');
 
   /* 先画一层起雾的玻璃：底色、暖光、冰晶、边缘的窗花 */
   const frost = g.createLinearGradient(0, 0, 0, 480);
@@ -994,9 +842,26 @@ function frostedGlass() {
     if (finished) return;
     finished = true;
     surface.classList.add('clear');
-    surface.parentNode.setAttribute('aria-label', '窗外是上海的夜景，窗边有一桌热腾腾的晚饭');
+    const display = el('displayToy');
+    display.alt = '白裙银冠的初音未来手办，裙边是一圈钟面刻度';
     const pane = frame.querySelector('.pane');
-    pane.innerHTML = '<h2 id="heading">原来是上海呀</h2><div class="reservation"><div><small>晚餐留座单</small><b>上海店 · 晚市</b></div><div><small>用餐人数</small><b>两位</b></div><p>备注　小猫自带椅子，不占座。' + icon('paw') + '</p></div><div class="choices">' + actBtn('cafe', '去喝点热的') + homeStop + '</div>';
+    pane.innerHTML = '<h2 id="heading">橱窗里的 Miku</h2><div class="choices">' + actBtn('cafe', '去喝点热的') + homeStop + '</div>';
+    if (!display.complete) pane.setAttribute('aria-busy','true');
+    const loaded = () => pane.removeAttribute('aria-busy');
+    const failed = () => {
+      if (!display.isConnected) return;
+      loaded();
+      const retry = document.createElement('button');
+      retry.textContent = '重新加载橱窗';
+      retry.onclick = () => {
+        retry.remove();
+        display.src = 'assets/window.webp';
+      };
+      pane.querySelector('.choices').prepend(retry);
+    };
+    display.onload = loaded;
+    display.onerror = failed;
+    if (display.complete && !display.naturalWidth) failed();
     const heading = el('heading');
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -1045,54 +910,76 @@ function frostedGlass() {
   el('sweep').onclick = reveal;
 }
 
+const counter = () => '<div class="counter">' +
+  lanePicture(state.drink + 2, '热饮', '<div class="aroma"><i></i><i></i><i></i></div>') +
+  '<button class="trinket" data-act="globe" aria-label="看看柜台上的水晶球"><img src="assets/globe.webp" alt=""><span aria-hidden="true">✦</span></button></div>';
+
 function teaShop() {
-  frame.innerHTML = lanePicture(2, '热饮', '<div class="aroma"><i></i><i></i><i></i></div>') +
+  frame.innerHTML = counter() +
     '<div class="story tea"><h2 id="heading">热饮小铺</h2><div class="flavors" role="group" aria-label="选一杯热饮">' +
     MENU.map((d, i) => '<button data-cup="' + i + '">' + d.title + '</button>').join('') + '</div>' +
-    '<p class="center" id="pair" aria-live="polite"></p><button class="cupcard" id="cupcard">桌角压着一张小卡片</button><div class="answer" id="answer" aria-live="polite"></div><div class="choices"><button id="order">就要这杯</button>' + homeStop + '</div></div>';
+    '<p class="center" id="pair" aria-live="polite"></p><div class="choices"><button id="order">就要这杯</button>' + homeStop + '</div></div>';
 
   const pic = frame.querySelector('.outing');
   const cupButtons = Array.from(frame.querySelectorAll('[data-cup]'));
-
   function pour(i) {
     state.drink = i;
     const item = MENU[i];
     pic.dataset.view = i + 2;
     pic.setAttribute('aria-label', item.name + '和' + item.snack);
     cupButtons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
-    el('pair').textContent = item.desc;
+    el('pair').textContent = item.name + '　＋　' + item.snack;
   }
-
   cupButtons.forEach((b, i) => { b.onclick = () => pour(i); });
   pour(state.drink);
-  el('cupcard').onclick = () => {
-    el('cupcard').hidden = true;
-    const a = el('answer');
-    a.innerHTML = '<div class="secret"><small>隐藏菜单</small><b>冰淇淋红茶</b><p>' + MEMORIES['FRAG-004'].body + '</p>' + find('FRAG-004') + '</div>' +
-      '<div class="secret"><small>隐藏菜单 · 之二</small><b>黄鱼面</b><p>' + MEMORIES['DAY-002'].body + '</p>' + find('DAY-002') + '</div>';
-    a.classList.add('show');
-    a.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
-  };
   el('order').onclick = receipt;
   openDialog();
 }
 
 function receipt() {
   const item = MENU[state.drink], side = state.drink ? 'B' : 'A';
-  frame.innerHTML = lanePicture(state.drink + 2, item.name + '和' + item.snack, '<div class="aroma"><i></i><i></i><i></i></div>') +
-    '<div class="story served"><h2 id="heading">青灯，取餐啦</h2><button class="receipt" id="slip"><span class="till"><span class="scan"><span>雪夜小铺</span><span>№ 0039 · ' + side + '</span></span><span class="orderLine"><span>' + item.name + ' × 1</span><span>赠 ' + item.snack + '</span></span><span class="orderLine"><span>平安夜特供</span><span>实付　0 雪花</span></span></span><span class="scribble" hidden><span>' + item.note + '</span><em>szy</em></span><span id="reverse">翻看背面的小字</span></button><div class="choices"><button id="chooseAgain">换一杯</button>' + homeStop + '</div></div>';
-
-  const slip = el('slip'), front = slip.querySelector('.till'), back = slip.querySelector('.scribble');
-  slip.onclick = () => {
-    front.hidden = !front.hidden;
-    back.hidden = !front.hidden;
-    el('reverse').textContent = front.hidden ? '翻回小票正面' : '翻看背面的小字';
-    if (!calm.matches && slip.animate) {
-      slip.animate([{ transform: 'rotateY(78deg)' }, { transform: 'rotateY(0)' }], { duration: 360, easing: 'ease-out' });
-    }
-  };
+  frame.innerHTML = counter() +
+    '<div class="story served"><h2 id="heading">青灯，取餐啦</h2><div class="receipt">' +
+    '<div class="scan"><span>雪夜小铺</span><span>№ 0039 · ' + side + '</span></div>' +
+    '<div class="orderLine"><span>' + item.name + ' × 1</span><span>赠 ' + item.snack + '</span></div>' +
+    '<div class="orderLine"><span>平安夜特供</span><span>实付　0 雪花</span></div>' +
+    '<div class="coupon">' + icon('paw') + item.ticket + '<em>SZY</em></div></div>' +
+    '<div class="choices"><button id="chooseAgain">换一杯</button>' + homeStop + '</div></div>';
+  frame.querySelector('.outing').setAttribute('aria-label', item.name + '和' + item.snack);
   el('chooseAgain').onclick = () => { state.drink = 1 - state.drink; teaShop(); };
   openDialog();
+}
+
+function snowGlobe() {
+  const fromSlip = !!el('chooseAgain');
+  frame.innerHTML = '<button id="globe" aria-label="摇一摇水晶球"><img src="assets/globe.webp" alt="雪花落在一只盛着黄鱼面的青花小碗旁，窗外是上海的夜景" draggable="false">' +
+    '<span class="flurry" aria-hidden="true"></span></button><div class="story globe-caption"><h2 id="heading">黄鱼面水晶球</h2>' +
+    '<div class="choices"><button id="shake">摇一摇</button><button id="counterBack">回到小铺</button></div></div>';
+  const globe = el('globe'), flurry = globe.querySelector('.flurry');
+  const shake = () => {
+    flurry.replaceChildren();
+    if (calm.matches) {
+      globe.classList.toggle('sparkle');
+      el('shake').textContent = globe.classList.contains('sparkle') ? '熄灯' : '点灯';
+      return;
+    }
+    if (globe.animate) globe.animate([{transform:'rotate(0)'},{transform:'rotate(-3deg)'},{transform:'rotate(3deg)'},{transform:'rotate(-2deg)'},{transform:'rotate(0)'}], {duration:430});
+    const flakes = document.createDocumentFragment();
+    for (let i = 0; i < 95; i++) {
+      const dot = document.createElement('i');
+      dot.style.cssText = 'left:' + rand(3,97) + '%;--size:' + rand(1,4) + 'px;--drift:' + rand(-30,30) + 'px;animation-delay:' + rand(-1.6,.6) + 's;animation-duration:' + rand(2.4,4.9) + 's';
+      flakes.appendChild(dot);
+    }
+    flurry.appendChild(flakes);
+  };
+  if (calm.matches) {
+    el('shake').textContent = '点灯';
+    globe.setAttribute('aria-label','开关水晶球的灯');
+  }
+  globe.onclick = el('shake').onclick = shake;
+  el('counterBack').onclick = fromSlip ? receipt : teaShop;
+  openDialog();
+  if (!calm.matches) shake();
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1273,7 +1160,6 @@ el('letter').onclick = () => openStory('letter');
 el('read').onclick = () => openStory('letter');
 el('home').onclick = () => go('cover');
 el('date').onclick = () => openStory('clock');
-el('journal').onclick = openJournal;
 el('return').onclick = () => go('map');
 el('done').onclick = makePostcard;
 $('.x').onclick = () => panel.close();
